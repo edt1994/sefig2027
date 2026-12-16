@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="img/logo_ra.png">
+<title>Experiencia RA · Mapeado Raman en línea · SEFIG 2027</title>
+<style>
+  :root { --pri:#0E4C5A; --sec:#1A8A8C; --acc:#E8A33D; --tint:#E6F1F1; --txt:#1F2A30; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#000; font-family:-apple-system, "Avenir Next", Avenir, "Segoe UI", Roboto, Arial, sans-serif; overflow:hidden; }
+  #ar { position:fixed; inset:0; }
+  #start { position:fixed; inset:0; z-index:30; background:linear-gradient(160deg, var(--pri), #082f38); color:#fff; overflow:auto;
+           display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; gap:16px; }
+  #start h1 { font-size:1.3rem; margin:0; line-height:1.25; }
+  #start p { margin:0; opacity:.92; line-height:1.45; max-width:28rem; }
+  .targets { display:flex; gap:8px; align-items:flex-end; justify-content:center; }
+  .targets figure { margin:0; font-size:.75rem; opacity:.9; }
+  .targets img { display:block; height:84px; border-radius:8px; border:2px solid var(--acc); background:#fff; margin-bottom:4px; }
+  .btn { appearance:none; border:0; border-radius:999px; padding:14px 26px; font-size:1.05rem; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn-acc { background:var(--acc); color:var(--txt); }
+  .btn-ghost { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.6); padding:10px 20px; font-size:.95rem; }
+  #err { color:#ffd9a0; display:none; }
+  #back { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:10px; z-index:12; display:none; color:#fff; text-decoration:none;
+          background:rgba(0,0,0,.45); padding:8px 14px; border-radius:999px; font-size:.9rem; }
+  #bar { position:fixed; left:0; right:0; bottom:0; z-index:10; padding:12px 10px calc(12px + env(safe-area-inset-bottom));
+         background:linear-gradient(transparent, rgba(0,0,0,.78) 35%); display:none; flex-direction:column; gap:10px; align-items:center; }
+  #status { color:#fff; font-size:.95rem; text-align:center; text-shadow:0 1px 3px #000; }
+  .row { display:none; gap:7px; flex-wrap:wrap; justify-content:center; }
+  .chip { background:rgba(255,255,255,.18); color:#fff; border:2px solid transparent; border-radius:999px; padding:8px 13px; font-weight:700; font-size:.86rem; }
+  .chip.on { background:var(--sec); border-color:var(--acc); }
+  #card { position:fixed; left:0; right:0; bottom:0; z-index:20; display:none; background:#fff; color:var(--txt);
+          border-radius:18px 18px 0 0; max-height:72vh; overflow:auto; padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+          box-shadow:0 -6px 24px rgba(0,0,0,.35); }
+  #card h2 { margin:0 36px 6px 0; color:var(--pri); font-size:1.2rem; display:flex; align-items:center; gap:8px; }
+  #card h2 .n { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--acc); color:var(--pri); font-size:.95rem; flex:none; }
+  #card p { margin:0 0 10px; line-height:1.45; font-size:.95rem; }
+  #card figure { margin:10px 0 0; }
+  #card img { width:100%; border-radius:10px; border:1px solid #d6e3e3; display:block; }
+  #card figcaption { font-size:.8rem; color:#4A5A60; margin-top:4px; }
+  #card .close { position:absolute; top:10px; right:12px; border:0; background:var(--tint); color:var(--pri); width:34px; height:34px; border-radius:50%; font-size:1.2rem; }
+  #card .nav { display:flex; justify-content:space-between; margin-top:12px; }
+  #card .nav button { border:0; background:var(--tint); color:var(--pri); font-weight:700; padding:9px 14px; border-radius:999px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+
+<div id="start">
+  <h1>Mapeado Raman en línea<br>para printlets impresos en 3D</h1>
+  <p>Pulsa <b>Iniciar</b>, permite el uso de la cámara y apunta al póster:</p>
+  <div class="targets">
+    <figure><img src="targets/figura1.jpg" alt="Figura 1">Figura 1<br>sensores</figure>
+    <figure><img src="targets/impresion.jpg" alt="Foto de la impresión">Foto<br>impresión</figure>
+    <figure><img src="targets/escaneo.jpg" alt="Foto del escaneo Raman">Foto<br>escaneo</figure>
+  </div>
+  <button class="btn btn-acc" id="go">▶ Iniciar experiencia RA</button>
+  <a class="btn btn-ghost" href="index.html">Ver la información sin RA</a>
+  <p id="err"></p>
+</div>
+
+<a id="back" href="index.html">← Más información</a>
+<div id="bar">
+  <div id="status">Apunta a la Figura 1 o a una foto con la etiqueta «VÍDEO»</div>
+  <div class="row" id="sensorChips"></div>
+  <div class="row" id="videoChips">
+    <button class="chip" data-v="0">▶ Impresión</button>
+    <button class="chip" data-v="1">▶ Escaneo Raman</button>
+  </div>
+</div>
+
+<div id="card" role="dialog" aria-live="polite">
+  <button class="close" aria-label="Cerrar">×</button>
+  <div id="cardBody"></div>
+  <div class="nav"><button id="prev">‹ Anterior</button><button id="next">Siguiente ›</button></div>
+</div>
+
+<video id="v0" src="media/impresion.mp4" muted playsinline webkit-playsinline preload="auto" crossorigin="anonymous"></video>
+<video id="v1" src="media/escaneo.mp4"   muted playsinline webkit-playsinline preload="auto" crossorigin="anonymous"></video>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from './lib/mindar/mindar-image-three.prod.js';
+import { SENSORES } from './sensores.js';
+
+// Marcadores del archivo .mind: 0 = Figura 1 (sensores), 1 = foto impresión, 2 = foto escaneo
+const FIG_W = 1000, FIG_H = 633;
+const CLIPS = [
+  { el: document.getElementById('v0'), name: 'Impresión de los printlets', size: [1.0, 9 / 16] },   // sobre la foto 16:9
+  { el: document.getElementById('v1'), name: 'Transición y escaneo Raman', size: [1.0, 16 / 9] },   // sobre la foto 3:4 (recorte central)
+];
+for (const c of CLIPS) { c.el.style.display = 'none'; c.tex = new THREE.VideoTexture(c.el); c.tex.colorSpace = THREE.SRGBColorSpace; }
+
+const statusEl = document.getElementById('status');
+const sensorChips = document.getElementById('sensorChips');
+const videoChips = document.getElementById('videoChips');
+const card = document.getElementById('card'), cardBody = document.getElementById('cardBody');
+let active = -1, selected = -1;
+
+// ---------- Tarjeta de sensor ----------
+function showSensor(i) {
+  selected = i;
+  const s = SENSORES[i];
+  cardBody.innerHTML = `<h2><span class="n">${s.id}</span>${s.titulo}</h2><p>${s.texto}</p>` +
+    s.graficas.map(g => `<figure><img src="${g.src}" alt="${g.pie}"><figcaption>${g.pie}</figcaption></figure>`).join('');
+  card.style.display = 'block'; card.scrollTop = 0;
+  [...sensorChips.children].forEach((c, k) => c.classList.toggle('on', k === i));
+  highlight();
+}
+function hideCard() { card.style.display = 'none'; selected = -1; [...sensorChips.children].forEach(c => c.classList.remove('on')); highlight(); }
+card.querySelector('.close').addEventListener('click', hideCard);
+document.getElementById('prev').addEventListener('click', () => showSensor((selected + SENSORES.length - 1) % SENSORES.length));
+document.getElementById('next').addEventListener('click', () => showSensor((selected + 1) % SENSORES.length));
+SENSORES.forEach((s, i) => {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = `${s.id} · ${s.titulo}`;
+  b.addEventListener('click', () => showSensor(i)); sensorChips.appendChild(b);
+});
+
+// ---------- Marcadores 3D de sensores ----------
+function badgeTexture(n, ring) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.fillStyle = ring ? '#ffffff' : '#E8A33D'; g.fill();
+  g.lineWidth = 14; g.strokeStyle = '#0E4C5A'; g.stroke();
+  g.fillStyle = '#0E4C5A'; g.font = 'bold 150px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 140);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const markers = [], rings = [];
+function toAnchor(px, py) { return [px / FIG_W - 0.5, (FIG_H / 2 - py) / FIG_W]; }
+let highlight = () => {};
+
+async function start() {
+  await Promise.allSettled(CLIPS.map(c => c.el.play().then(() => c.el.pause())));   // desbloqueo iOS
+  document.getElementById('start').style.display = 'none';
+
+  const mindar = new MindARThree({
+    container: document.getElementById('ar'),
+    imageTargetSrc: 'targets/posterRA.mind',
+    uiScanning: 'yes', uiLoading: 'yes', filterMinCF: 0.0001, filterBeta: 0.001,
+  });
+  const { renderer, scene, camera } = mindar;
+
+  // Figura 1: marcadores numerados sobre cada sensor
+  const a0 = mindar.addAnchor(0);
+  SENSORES.forEach((s, i) => {
+    const [x, y] = toAnchor(s.x, s.y);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.083, 0.097, 48), new THREE.MeshBasicMaterial({ color: 0xE8A33D, transparent: true, opacity: 0.0 }));
+    ring.position.set(x, y, 0.004); a0.group.add(ring); rings.push(ring);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.038, 40), new THREE.MeshBasicMaterial({ map: badgeTexture(s.id), transparent: true }));
+    const dx = s.x < FIG_W / 2 ? 0.07 : -0.07;                 // el número, hacia el interior de la figura
+    m.position.set(x + dx, y + 0.055, 0.01); m.userData.i = i; a0.group.add(m); markers.push(m);
+  });
+  highlight = () => rings.forEach((r, k) => { r.material.opacity = (k === selected) ? 1 : 0; });
+
+  // Fotos ▶: vídeo superpuesto
+  const videoNodes = CLIPS.map((c, ci) => {
+    const a = mindar.addAnchor(ci + 1);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: c.tex }));
+    screen.scale.set(c.size[0], c.size[1], 1); screen.position.z = 0.01; a.group.add(screen);
+    return a;
+  });
+
+  function ui() {
+    sensorChips.style.display = active === 0 ? 'flex' : 'none';
+    videoChips.style.display = active > 0 ? 'flex' : 'none';
+    [...videoChips.children].forEach((b, k) => b.classList.toggle('on', active === k + 1));
+    statusEl.textContent = active === 0 ? 'Toca un número o un botón para ver cada sensor'
+      : active > 0 ? CLIPS[active - 1].name : 'Apunta a la Figura 1 o a una foto con la etiqueta «VÍDEO»';
+  }
+  a0.onTargetFound = () => { active = 0; ui(); console.log('targetFound 0'); };
+  a0.onTargetLost = () => { if (active === 0) { active = -1; ui(); } console.log('targetLost 0'); };
+  videoNodes.forEach((a, ci) => {
+    a.onTargetFound = () => { active = ci + 1; CLIPS.forEach((c, k) => { if (k !== ci) c.el.pause(); }); CLIPS[ci].el.play().catch(() => {}); ui(); console.log('targetFound ' + (ci + 1)); };
+    a.onTargetLost = () => { CLIPS[ci].el.pause(); if (active === ci + 1) { active = -1; ui(); } console.log('targetLost ' + (ci + 1)); };
+  });
+  CLIPS.forEach(c => { c.el.loop = true; });
+  [...videoChips.children].forEach(b => b.addEventListener('click', () => { const v = CLIPS[+b.dataset.v].el; v.currentTime = 0; v.play().catch(() => {}); }));
+
+  // Toque sobre los números en RA
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  renderer.domElement.addEventListener('click', e => {
+    if (active !== 0) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    // área de toque generosa: se agranda temporalmente cada número
+    markers.forEach(m => m.scale.setScalar(2.2));
+    const hit = ray.intersectObjects(markers)[0];
+    markers.forEach(m => m.scale.setScalar(1));
+    if (hit) showSensor(hit.object.userData.i);
+  });
+
+  ui();
+  document.getElementById('bar').style.display = 'flex';
+  document.getElementById('back').style.display = 'block';
+  await mindar.start();
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const t = clock.getElapsedTime();
+    markers.forEach((m, k) => { if (k !== selected) m.scale.setScalar(1 + 0.12 * Math.sin(t * 3 + k)); });
+    renderer.render(scene, camera);
+  });
+}
+
+document.getElementById('go').addEventListener('click', () => {
+  start().catch(e => {
+    const err = document.getElementById('err');
+    document.getElementById('start').style.display = 'flex';
+    err.style.display = 'block';
+    err.textContent = 'No se pudo abrir la cámara. Revisa los permisos del navegador o consulta la información sin RA.';
+    console.error(e);
+  });
+});
+</script>
+</body>
+</html>
