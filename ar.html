@@ -22,10 +22,14 @@
   .btn-acc { background:var(--acc); color:var(--txt); }
   .btn-ghost { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.6); padding:10px 20px; font-size:.95rem; }
   #err { color:#ffd9a0; display:none; }
+  .grp { font-size:.85rem; opacity:.85 !important; } .grp a { color:var(--acc); }
   #back { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:10px; z-index:12; display:none; color:#fff; text-decoration:none;
           background:rgba(0,0,0,.45); padding:8px 14px; border-radius:999px; font-size:.9rem; }
   #bar { position:fixed; left:0; right:0; bottom:0; z-index:10; padding:12px 10px calc(12px + env(safe-area-inset-bottom));
          background:linear-gradient(transparent, rgba(0,0,0,.78) 35%); display:none; flex-direction:column; gap:10px; align-items:center; }
+  #aim { position:fixed; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; z-index:9; display:none; pointer-events:none;
+         border:3px solid rgba(255,255,255,.9); border-radius:50%; box-shadow:0 0 0 2px rgba(0,0,0,.35); }
+  #aim::after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#E8A33D; }
   #status { color:#fff; font-size:.95rem; text-align:center; text-shadow:0 1px 3px #000; }
   .row { display:none; gap:7px; flex-wrap:wrap; justify-content:center; }
   .chip { background:rgba(255,255,255,.18); color:#fff; border:2px solid transparent; border-radius:999px; padding:8px 13px; font-weight:700; font-size:.86rem; }
@@ -51,6 +55,7 @@
 <div id="ar"></div>
 
 <div id="start">
+  <img src="img/logo_ull_blanco.png" alt="Universidad de La Laguna" style="height:40px;width:auto;border:0;background:none">
   <h1>Mapeado Raman en línea<br>para printlets impresos en 3D</h1>
   <p>Pulsa <b>Iniciar</b>, permite el uso de la cámara y apunta al póster:</p>
   <div class="targets">
@@ -61,8 +66,11 @@
   <button class="btn btn-acc" id="go">▶ Iniciar experiencia RA</button>
   <a class="btn btn-ghost" href="index.html">Ver la información sin RA</a>
   <p id="err"></p>
+  <p class="grp">Grupo <b>DGNM · Desarrollo galénico de medicamentos</b><br>
+    <a href="https://portalciencia.ull.es/grupos/6462/detalle" target="_blank" rel="noopener">Portal Ciencia ULL</a> · <a href="https://www.linkedin.com/in/ediaztor" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
 
+<div id="aim"></div>
 <a id="back" href="index.html">← Más información</a>
 <div id="bar">
   <div id="status">Apunta a la Figura 1 o a una foto con la etiqueta «VÍDEO»</div>
@@ -129,7 +137,15 @@ function badgeTexture(n, ring) {
   g.fillStyle = '#0E4C5A'; g.font = 'bold 150px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 140);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const markers = [], rings = [];
+function bigNumberTexture(n) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  g.font = 'bold 210px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 16; g.strokeStyle = '#0E4C5A'; g.strokeText(String(n), 128, 140);
+  g.fillStyle = '#ffffff'; g.fillText(String(n), 128, 140);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const markers = [], rings = [], discs = [], bigs = [], hits = [];
+let hovered = -1;
 function toAnchor(px, py) { return [px / FIG_W - 0.5, (FIG_H / 2 - py) / FIG_W]; }
 let highlight = () => {};
 
@@ -153,8 +169,19 @@ async function start() {
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.038, 40), new THREE.MeshBasicMaterial({ map: badgeTexture(s.id), transparent: true }));
     const dx = s.x < FIG_W / 2 ? 0.07 : -0.07;                 // el número, hacia el interior de la figura
     m.position.set(x + dx, y + 0.055, 0.01); m.userData.i = i; a0.group.add(m); markers.push(m);
+    // Al apuntar o seleccionar: círculo teñido de naranja con número grande
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.09, 56), new THREE.MeshBasicMaterial({ color: 0xE8A33D, transparent: true, opacity: 0.72 }));
+    disc.position.set(x, y, 0.006); disc.visible = false; a0.group.add(disc); discs.push(disc);
+    const big = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.MeshBasicMaterial({ map: bigNumberTexture(s.id), transparent: true }));
+    big.position.set(x, y, 0.012); big.visible = false; a0.group.add(big); bigs.push(big);
+    const hit = new THREE.Mesh(new THREE.CircleGeometry(0.1, 32), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.set(x, y, 0.002); hit.userData.i = i; a0.group.add(hit); hits.push(hit);
   });
-  highlight = () => rings.forEach((r, k) => { r.material.opacity = (k === selected) ? 1 : 0; });
+  highlight = () => SENSORES.forEach((_, k) => {
+    const on = (k === hovered || k === selected);
+    discs[k].visible = on; bigs[k].visible = on; markers[k].visible = !on;
+    rings[k].material.opacity = on ? 1 : 0;
+  });
 
   // Fotos ▶: vídeo superpuesto
   const videoNodes = CLIPS.map((c, ci) => {
@@ -168,7 +195,8 @@ async function start() {
     sensorChips.style.display = active === 0 ? 'flex' : 'none';
     videoChips.style.display = active > 0 ? 'flex' : 'none';
     [...videoChips.children].forEach((b, k) => b.classList.toggle('on', active === k + 1));
-    statusEl.textContent = active === 0 ? 'Toca un número o un botón para ver cada sensor'
+    document.getElementById('aim').style.display = active === 0 ? 'block' : 'none';
+    statusEl.textContent = active === 0 ? (hovered >= 0 ? `${SENSORES[hovered].id} · ${SENSORES[hovered].titulo}: toca la pantalla para ver más` : 'Coloca el círculo central sobre un sensor o toca un número')
       : active > 0 ? CLIPS[active - 1].name : 'Apunta a la Figura 1 o a una foto con la etiqueta «VÍDEO»';
   }
   a0.onTargetFound = () => { active = 0; ui(); console.log('targetFound 0'); };
@@ -182,26 +210,29 @@ async function start() {
 
   // Toque sobre los números en RA
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  renderer.domElement.addEventListener('click', e => {
+  document.getElementById('ar').addEventListener('click', e => {
     if (active !== 0) return;
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    // área de toque generosa: se agranda temporalmente cada número
-    markers.forEach(m => m.scale.setScalar(2.2));
-    const hit = ray.intersectObjects(markers)[0];
-    markers.forEach(m => m.scale.setScalar(1));
+    const hit = ray.intersectObjects([...hits, ...markers])[0];
     if (hit) showSensor(hit.object.userData.i);
+    else if (hovered >= 0) showSensor(hovered);
   });
 
   ui();
   document.getElementById('bar').style.display = 'flex';
   document.getElementById('back').style.display = 'block';
   await mindar.start();
-  const clock = new THREE.Clock();
+  const clock = new THREE.Clock(), center = new THREE.Vector2(0, 0);
   renderer.setAnimationLoop(() => {
     const t = clock.getElapsedTime();
-    markers.forEach((m, k) => { if (k !== selected) m.scale.setScalar(1 + 0.12 * Math.sin(t * 3 + k)); });
+    markers.forEach((m, k) => m.scale.setScalar(1 + 0.12 * Math.sin(t * 3 + k)));
+    // Sensor bajo el círculo central de la pantalla
+    let h = -1;
+    if (active === 0) { ray.setFromCamera(center, camera); const r = ray.intersectObjects(hits)[0]; if (r) h = r.object.userData.i; }
+    if (h !== hovered) { hovered = h; highlight(); ui(); }
+    bigs.forEach((b, k) => { if (b.visible) b.scale.setScalar(1 + 0.05 * Math.sin(t * 4)); });
     renderer.render(scene, camera);
   });
 }
