@@ -4,142 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/logo_ra.png">
-<title>Mapeado Raman en línea para printlets impresos en 3D · SEFIG 2027</title>
-<meta name="description" content="Póster XVIII Congreso SEFIG (Valencia, 2027): mapeado Raman en línea para el control PAT/QbD de printlets impresos en 3D. Universidad de La Laguna.">
+<title>Mapeado Raman en línea · SEFIG 2027</title>
+<meta name="robots" content="noindex">
 <style>
   :root { --pri:#0E4C5A; --sec:#1A8A8C; --acc:#E8A33D; --txt:#1F2A30; --tint:#E6F1F1; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system, "Avenir Next", Avenir, "Segoe UI", Roboto, Arial, sans-serif; color:var(--txt); line-height:1.5; background:#fff; }
-  header { background:linear-gradient(160deg, var(--pri), #082f38); color:#fff; padding:34px 20px 30px; text-align:center; }
-  header .tag { display:inline-block; background:rgba(255,255,255,.14); border-radius:999px; padding:4px 12px; font-size:.82rem; letter-spacing:.02em; }
-  header h1 { font-size:clamp(1.45rem, 5vw, 2.2rem); line-height:1.2; margin:14px auto 12px; max-width:44rem; }
-  header .authors { font-size:.98rem; opacity:.95; max-width:44rem; margin:0 auto; }
-  header .aff { font-size:.8rem; opacity:.75; max-width:44rem; margin:8px auto 0; }
-  .cta { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
-  .btn { display:inline-block; text-decoration:none; border-radius:999px; padding:13px 22px; font-weight:700; }
-  .btn-acc { background:var(--acc); color:var(--txt); }
-  .btn-ghost { border:2px solid rgba(255,255,255,.6); color:#fff; padding:11px 20px; }
-  main { max-width:56rem; margin:0 auto; padding:8px 18px 40px; }
-  h2 { color:var(--pri); font-size:1.35rem; margin:34px 0 10px; padding-left:12px; border-left:6px solid var(--sec); }
-  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(15rem, 1fr)); }
-  .card { background:var(--tint); border-radius:14px; padding:14px 16px; }
-  .card b { color:var(--pri); }
-  .ar-how { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); align-items:center; }
-  .ar-how img { width:100%; border-radius:12px; border:3px solid var(--acc); }
-  ol.steps { margin:0; padding-left:1.2rem; } ol.steps li { margin:6px 0; }
+  body { margin:0; font-family:-apple-system, "Avenir Next", Avenir, "Segoe UI", Roboto, Arial, sans-serif; color:var(--txt); line-height:1.5; }
+  header { background:linear-gradient(160deg, var(--pri), #082f38); color:#fff; padding:30px 20px 28px; text-align:center; }
+  header img { width:64px; height:64px; }
+  header .tag { display:block; font-size:.82rem; opacity:.85; margin-top:8px; }
+  header h1 { font-size:clamp(1.4rem, 5vw, 2rem); line-height:1.2; margin:10px auto; max-width:40rem; }
+  header .authors { font-size:.95rem; opacity:.95; margin:0 auto; max-width:40rem; }
+  .btn { display:inline-block; margin-top:20px; text-decoration:none; border-radius:999px; padding:14px 26px; font-weight:700; background:var(--acc); color:var(--txt); }
+  main { max-width:46rem; margin:0 auto; padding:8px 18px 36px; }
+  h2 { color:var(--pri); font-size:1.25rem; margin:28px 0 10px; padding-left:12px; border-left:6px solid var(--sec); }
+  ol { padding-left:1.2rem; margin:0; } li { margin:6px 0; }
   .videos { display:grid; gap:14px; grid-template-columns:2fr 1fr; align-items:start; }
   @media (max-width:640px){ .videos { grid-template-columns:1fr; } }
-  figure { margin:0; } video, .maps img { width:100%; max-height:75vh; object-fit:contain; border-radius:12px; background:#000; display:block; }
+  figure { margin:0; } video { width:100%; max-height:75vh; object-fit:contain; border-radius:12px; background:#000; display:block; }
   figcaption { font-size:.88rem; color:#4A5A60; margin-top:6px; }
-  .maps { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(13rem, 1fr)); }
-  .maps img { background:#fff; border:1px solid #d6e3e3; }
-  .stats { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(8.5rem, 1fr)); margin-top:12px; }
-  .stat { background:var(--tint); border-radius:12px; text-align:center; padding:10px; }
-  .stat b { display:block; color:var(--sec); font-size:1.6rem; }
-  .stat span { font-size:.82rem; color:var(--pri); font-weight:700; }
-  .concl { background:var(--pri); color:#fff; border-radius:16px; padding:18px 20px; }
-  .concl li { margin:8px 0; } .concl b { color:var(--acc); }
-  .sens { display:grid; gap:12px; }
-  .sens details { background:var(--tint); border-radius:14px; padding:12px 16px; }
-  .sens summary { font-weight:700; color:var(--pri); cursor:pointer; }
-  .sens summary .n { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--acc); margin-right:8px; font-size:.85rem; }
-  .sens img { width:100%; border-radius:10px; background:#fff; margin-top:8px; display:block; }
-  .refs { font-size:.86rem; color:#4A5A60; }
-  footer { background:var(--tint); padding:20px; font-size:.86rem; color:#4A5A60; text-align:center; }
+  footer { background:var(--tint); padding:18px; font-size:.85rem; color:#4A5A60; text-align:center; }
   a { color:var(--sec); }
 </style>
 </head>
 <body>
 <header>
-  <img src="img/logo_ra.png" alt="Logo de realidad aumentada" style="width:64px;height:64px;display:block;margin:0 auto 10px"><span class="tag">XVIII Congreso SEFIG · Valencia, 13–15 enero 2027 · Póster</span>
+  <img src="img/logo_ra.png" alt="Logo de realidad aumentada">
+  <span class="tag">XVIII Congreso SEFIG · Valencia, 13–15 enero 2027</span>
   <h1>Mapeado Raman en línea para el control PAT/QbD de printlets impresos en 3D</h1>
-  <p class="authors"><b>E. Díaz-Torres</b>, A. Marsella-Aldegheri, J. Suárez-González, A. Santoveña-Estévez, J. B. Fariña</p>
-  <p class="aff">Departamento de Ingeniería Química y Tecnología Farmacéutica · Instituto Universitario de Enfermedades Tropicales y Salud Pública de Canarias · Universidad de La Laguna</p>
-  <div class="cta">
-    <a class="btn btn-acc" href="ar.html">▶ Iniciar experiencia RA</a>
-    <a class="btn btn-ghost" href="#videos">Ver vídeos</a>
-  </div>
+  <p class="authors"><b>E. Díaz-Torres</b>, A. Marsella-Aldegheri, J. Suárez-González, A. Santoveña-Estévez, J. B. Fariña · Universidad de La Laguna</p>
+  <a class="btn" href="ar.html">Iniciar experiencia de realidad aumentada</a>
 </header>
 
 <main>
-  <h2>Experiencia de realidad aumentada</h2>
-  <div class="ar-how">
-    <ol class="steps">
-      <li>Pulsa <b>Iniciar experiencia RA</b> y permite el acceso a la cámara.</li>
-      <li>Apunta a la <b>Figura 1</b> (impresora): toca cada número para ver qué mide cada sensor, con una gráfica de ejemplo.</li>
-      <li>Apunta a las <b>fotos con la etiqueta «VÍDEO» y el logo de RA</b>: verás el vídeo de la <b>impresión</b> (apartado 1) y de la <b>transición y escaneo Raman</b> (apartado 2).</li>
-    </ol>
-    <img src="targets/figura1.jpg" alt="Figura 1 del póster: impresora 3D con sensores en línea y miniRaman integrado">
-  </div>
+  <h2>Cómo funciona</h2>
+  <ol>
+    <li>Pulsa el botón y permite el acceso a la cámara.</li>
+    <li>Apunta a la <b>Figura 1</b> del póster y toca cada sensor.</li>
+    <li>Apunta a las fotos con la etiqueta <b>VÍDEO</b> y el logo de realidad aumentada.</li>
+  </ol>
 
-  <h2 id="videos">Vídeos</h2>
+  <h2>Vídeos</h2>
   <div class="videos">
     <figure>
       <video src="media/impresion.mp4" poster="media/impresion.jpg" controls muted playsinline preload="metadata"></video>
-      <figcaption><b>1 · Impresión.</b> Extrusión de semisólidos (SSE) de printlets de HCT en la M3DIMAKER.</figcaption>
+      <figcaption><b>Impresión</b> de los printlets por extrusión de semisólidos.</figcaption>
     </figure>
     <figure>
       <video src="media/escaneo.mp4" poster="media/escaneo.jpg" controls muted playsinline preload="metadata"></video>
-      <figcaption><b>2 · Transición y escaneo Raman.</b> El miniRaman recorre los printlets recién impresos.</figcaption>
+      <figcaption><b>Transición y escaneo Raman</b> de los printlets (velocidad ×2,6).</figcaption>
     </figure>
   </div>
-
-  <h2 id="sensores">Sensores en línea de la impresora</h2>
-  <div class="sens" id="sensList"></div>
-
-  <h2>Contexto y objetivo</h2>
-  <div class="grid">
-    <div class="card"><b>Impresión 3D personalizada.</b> Formas orales individualizadas capa a capa, con dosis ajustable y lotes pequeños para pacientes pediátricos [1].</div>
-    <div class="card"><b>El reto.</b> La fabricación descentralizada exige un control de calidad no destructivo y unidad a unidad, del QbT hacia QbD y PAT [2].</div>
-    <div class="card"><b>Objetivo.</b> Integrar un miniRaman en una impresora 3D SSE para el mapeado Raman en línea de printlets de hidroclorotiazida (HCT), con un flujo de trabajo en Python para datacubes y quimiometría.</div>
-  </div>
-
-  <h2>Métodos</h2>
-  <div class="grid">
-    <div class="card"><b>Formulación e impresión.</b> Tinta de HCT al 15 % p/p [3]; M3DIMAKER 1 con cabezal SSE Laguna; 10 mm/s; capas de 0,4/0,6 mm; printlets de ⌀ 5,8 × 2,4 mm.</div>
-    <div class="card"><b>Integración.</b> El miniRaman (Lightnovo) se montó junto a sensores en línea (presión, temperatura/humedad, balanza y cámaras). Una app en Python adquiere un espectro por punto X-Y-Z.</div>
-    <div class="card"><b>Quimiometría.</b> Corrección de línea base, suavizado, reducción de ruido y normalización; PCA, PLS y MCR-ALS.</div>
-  </div>
-
-  <h2>Resultados</h2>
-  <div class="maps">
-    <figure><img src="img/banda1152.png" alt="Mapa Raman de la banda 1152 cm-1"><figcaption>Banda 1152 cm⁻¹</figcaption></figure>
-    <figure><img src="img/pca_pc1.png" alt="Mapa de puntuaciones PC1 de la PCA"><figcaption>PCA · PC1 (80,0 % de la varianza)</figcaption></figure>
-    <figure><img src="img/mcr_hct.png" alt="Mapa de concentración del componente HCT por MCR-ALS"><figcaption>MCR-ALS · componente 1 (HCT), LOF = 0,045</figcaption></figure>
-  </div>
-  <div class="stats">
-    <div class="stat"><span>Área</span><b>36 mm²</b></div>
-    <div class="stat"><span>Resolución</span><b>150 µm</b></div>
-    <div class="stat"><span>Espectros</span><b>1600</b></div>
-    <div class="stat"><span>Desplaz. Raman</span><b>867</b></div>
-  </div>
-
-  <h2>Conclusiones</h2>
-  <ul class="concl">
-    <li><b>Mapeado Raman en línea</b>, no destructivo y espacialmente resuelto, integrado en la impresora 3D SSE.</li>
-    <li>Los <b>sensores en línea</b> aportan una firma de proceso de cada printlet.</li>
-    <li><b>Control unidad a unidad</b> del API con PCA y MCR-ALS.</li>
-    <li>Refuerza las estrategias <b>PAT y QbD</b> en la fabricación descentralizada.</li>
-  </ul>
-
-  <h2>Referencias</h2>
-  <ol class="refs">
-    <li>Suárez-González J, Marsella-Aldegheri A, Soriano M, Oliva A, Santoveña-Estévez A, Fariña JB. J Pharm Sci. 2025;114(9).</li>
-    <li>EMA. ICH guideline Q8 (R2) on pharmaceutical development. EMA/CHMP/ICH/167068/2004; 2017.</li>
-    <li>Díaz-Torres E, Suárez-González J, Monzón-Rodríguez CN, Santoveña-Estévez A, Fariña JB. Pharmaceutics. 2023;15(6):1642.</li>
-  </ol>
 
   <h2>Contacto</h2>
   <p>Eduardo Díaz-Torres · <a href="mailto:ediaztor@ull.edu.es">ediaztor@ull.edu.es</a></p>
 </main>
+<footer>Universidad de La Laguna · Póster presentado en el XVIII Congreso SEFIG (Valencia, 2027)</footer>
 
-<footer>
-  Financiado parcialmente por Fundación CajaCanarias y Fundación «la Caixa» (2023DIG12) y por el Ministerio de Ciencia, Innovación y Universidades (PID2023-149544OB-C21).
-</footer>
 <script type="module">
-import { SENSORES } from './sensores.js';
-document.getElementById('sensList').innerHTML = SENSORES.map(s => `<details${s.destacado ? ' open' : ''}><summary><span class="n">${s.id}</span>${s.titulo}</summary><p>${s.texto}</p>` +
-  s.graficas.map(g => `<figure><img src="${g.src}" alt="${g.pie}" loading="lazy"><figcaption>${g.pie}</figcaption></figure>`).join('') + `</details>`).join('');
+import { aplicar } from './acceso.js';
+aplicar();
 </script>
 </body>
 </html>
