@@ -1,7 +1,7 @@
 // Horario en el que la web está abierta (hora de Valencia, CET = UTC+1 en enero).
 // Edita estas franjas si cambia el horario del congreso.
 export const FRANJAS = [
-  ['2026-12-13T08:00:00+01:00', '2027-01-13T20:00:00+01:00'],
+  ['2026-01-13T08:00:00+01:00', '2027-01-13T20:00:00+01:00'],
   ['2027-01-14T08:00:00+01:00', '2027-01-14T20:00:00+01:00'],
   ['2027-01-15T08:00:00+01:00', '2027-01-15T20:00:00+01:00'],
 ];
